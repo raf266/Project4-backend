@@ -100,7 +100,8 @@ const gameRoomSchema = new mongoose.Schema(
     maxRounds: {
       type: Number,
       default: 10,
-      min: 1,
+      min: [5, "maxRounds must be at least 5"],
+      max: [20, "maxRounds can be at most 20"],
     },
     flagSeed: {
       type: String,
