@@ -1,0 +1,137 @@
+const crypto = require("crypto");
+const mongoose = require("mongoose");
+
+const playerStateSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+    },
+    turnsOrder: {
+        type: Number,
+        required: true,
+    },
+    coins: {
+        type: Number,
+        default: 0,
+    },
+    cards: {
+        type: [String],
+        default: [],
+    },
+    position: {
+        type: Number,
+        default: 0,
+    },
+    skipNextTurn: {
+        type: Boolean,
+        default: false,
+    },
+    finalScore: {
+        type: Number,
+        default: 0,
+    },
+});
+
+const territoryStateSchema = new mongoose.Schema({
+    territoryId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Territory",
+        required: true,
+    },
+    owner: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+    },
+    defenseLevel: {
+        type: Number,
+        default: 1,
+        min: 1,
+        max: 5,
+    },
+    protectedUntilRound: {
+        type: Number,
+        default: 0,
+    },
+});
+
+const gameRoomSchema = new mongoose.Schema(
+  {
+    host: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    code: {
+      type: String,
+      required: true,
+      unique: true,
+      uppercase: true,
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ["waiting", "active", "finished"],
+      default: "waiting",
+    },
+    currentTurn: {
+      type: Number,
+      default: 0,
+    },
+    round: {
+      type: Number,
+      default: 1,
+    },
+    maxRounds: {
+      type: Number,
+      default: 10,
+      min: 1,
+    },
+    flagSeed: {
+      type: String,
+      select: false,
+      default: () => crypto.randomBytes(16).toString("hex"),
+    },
+    players: {
+      type: [playerStateSchema],
+      validate: {
+        validator: (players) => players.length <= 6,
+        message: "A room can have at most 6 players",
+      },
+    },
+    territories: [territoryStateSchema],
+    eventLog: [
+      {
+        eventCode: {
+          type: String,
+          required: true,
+        },
+        player: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        round: {
+          type: Number,
+          required: true,
+        },
+      },
+    ],
+    winners: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    startedAt: {
+      type: Date,
+    },
+    endedAt: {
+      type: Date,
+    },
+  },
+  { timestamps: true },
+);
+
+const GameRoom = mongoose.model("GameRoom", gameRoomSchema);
+
+module.exports = GameRoom;
