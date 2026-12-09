@@ -10,6 +10,7 @@ const cors = require('cors')
 const authRoutes = require('./routes/auth.routes')
 const GameRoomRoutes = require('./routes/gameRoom.routes.js')
 const territoryRoutes = require('./routes/territory.routes.js')
+const challengeRoutes = require('./routes/challenge.routes')
 
 
 // Middleware
@@ -27,6 +28,7 @@ app.use(morgan('dev'))
 app.use('/auth',authRoutes)
 app.use('/gameRoom', GameRoomRoutes)
 app.use('/territories', territoryRoutes)
+app.use('/challenges', challengeRoutes)
 
 
 // connect to database and listen on Port 3000
